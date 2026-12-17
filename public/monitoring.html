@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring Alat Berat</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f4f4f4; }
+    .status { font-weight: 600; }
+    a { color: #0066cc; }
+    .meta { color: #666; font-size: 0.9rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Monitoring Alat Berat</h1>
+  <p><a href="/">Kembali</a></p>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nama</th>
+        <th>Hour Meter</th>
+        <th>Fuel Level (%)</th>
+        <th>Lokasi</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="meta" id="updated">Memuat...</p>
+  <script>
+    async function load() {
+      try {
+        const res = await fetch('/api/monitoring');
+        const json = await res.json();
+        const rows = document.getElementById('rows');
+        rows.innerHTML = '';
+        (json.telemetry || []).forEach(t => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${t.id}</td><td>${t.name}</td><td>${t.hour_meter}</td><td>${t.fuel_level}</td><td>${t.location}</td>`;
+          rows.appendChild(tr);
+        });
+        document.getElementById('updated').textContent = 'Diperbarui: ' + new Date().toLocaleTimeString();
+      } catch (e) {
+        document.getElementById('updated').textContent = 'Gagal memuat data';
+      }
+    }
+    load();
+    setInterval(load, 10000);
+  </script>
+</body>
+</html>
